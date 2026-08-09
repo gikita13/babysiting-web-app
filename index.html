@@ -1,9 +1,479 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>My GitHub Web App</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buttermilk Babysitting</title>
+    <style>
+        :root {
+            --buttermilk: #fff5c2;
+            --soft-brown: #7c5a3d;
+            --cream: #fff9e6;
+            --sage: #7e9f83;
+            --white: #ffffff;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Inter, system-ui, sans-serif;
+            background: linear-gradient(180deg, var(--buttermilk) 0%, var(--cream) 100%);
+            color: #3d2f21;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 36px 24px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: clamp(2rem, 4vw, 3.5rem);
+            letter-spacing: -0.03em;
+        }
+
+        header p {
+            margin: 16px auto 0;
+            max-width: 720px;
+            line-height: 1.7;
+            color: #5b4534;
+        }
+
+        main {
+            padding: 0 20px 40px;
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 249, 230, 0.95);
+            border: 1px solid rgba(124, 90, 61, 0.12);
+            border-radius: 24px;
+            box-shadow: 0 18px 50px var(--shadow);
+            padding: 28px;
+            margin-bottom: 24px;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin-top: 14px;
+        }
+
+        button,
+        .button-link {
+            border: none;
+            border-radius: 999px;
+            padding: 14px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 12px 24px rgba(124, 90, 61, 0.12);
+        }
+
+        button:hover,
+        .button-link:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 16px 30px rgba(124, 90, 61, 0.16);
+        }
+
+        .button-primary {
+            background: #d8b85c;
+            color: var(--white);
+        }
+
+        .button-secondary {
+            background: var(--white);
+            color: var(--soft-brown);
+            border: 1px solid rgba(124, 90, 61, 0.18);
+        }
+
+        .calendar-grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .calendar-grid th,
+        .calendar-grid td {
+            border: 1px solid rgba(124, 90, 61, 0.12);
+            padding: 12px 8px;
+            text-align: center;
+            min-width: 40px;
+        }
+
+        .calendar-grid th {
+            background: rgba(255, 249, 230, 0.9);
+            color: var(--soft-brown);
+            font-weight: 700;
+        }
+
+        .status-open {
+            background: #d8f4d8;
+            color: #2b5d35;
+            font-weight: 700;
+        }
+
+        .status-available {
+            background: #fff1c0;
+            color: #6f561f;
+            font-weight: 700;
+        }
+
+        .status-booked {
+            background: #f3d5c0;
+            color: #7c4a3a;
+            font-weight: 700;
+        }
+
+        .status-closed {
+            background: #d1c4e9;
+            color: #4b3b5a;
+            font-weight: 700;
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(19, 15, 8, 0.5);
+            z-index: 100;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-panel {
+            width: min(100%, 940px);
+            max-height: 90vh;
+            overflow-y: auto;
+            background: var(--white);
+            border-radius: 28px;
+            padding: 32px;
+            box-shadow: 0 34px 90px rgba(0, 0, 0, 0.18);
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            border: none;
+            background: transparent;
+            font-size: 1.4rem;
+            cursor: pointer;
+            color: #7c5a3d;
+        }
+
+        form {
+            display: grid;
+            gap: 18px;
+            margin-top: 10px;
+        }
+
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-weight: 600;
+            color: #4f3a28;
+        }
+
+        input,
+        textarea {
+            border: 1px solid rgba(124, 90, 61, 0.2);
+            border-radius: 16px;
+            padding: 14px 16px;
+            font-size: 1rem;
+            background: #fffdf7;
+            color: #382c21;
+            width: 100%;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+        }
+
+        .form-grid > label {
+            margin-top: 0;
+        }
+
+        @media (max-width: 720px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .submission-list {
+            margin-top: 8px;
+            display: grid;
+            gap: 16px;
+        }
+
+        .submission-card {
+            padding: 18px;
+            background: #fff8df;
+            border-radius: 18px;
+            border: 1px solid rgba(124, 90, 61, 0.16);
+        }
+
+        .submission-card strong {
+            display: inline-block;
+            width: 124px;
+            color: #5d4228;
+        }
+
+        footer {
+            text-align: center;
+            color: #664d3a;
+            font-size: 0.95rem;
+            padding: 20px 0 30px;
+        }
+    </style>
 </head>
 <body>
-    <h1>Hello World! My app is live.</h1>
+    <header>
+        <h1>Buttermilk Babysitting</h1>
+        <p>Safe, warm, and easy booking for families. Tap the calendar to see availability, and use the registration form to send your booking details instantly.</p>
+    </header>
+
+    <main>
+        <section class="card">
+            <h2>Ready to book a sitter?</h2>
+            <p>View availability and open booking days, then submit your family details so I can follow up quickly.</p>
+            <div class="button-row">
+                <button class="button-primary" id="viewCalendarBtn">View Availability Calendar</button>
+                <button class="button-secondary" id="registerBtn">Register for Care</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Why choose this service?</h2>
+            <ul>
+                <li>Simple calendar view for available and open booking days</li>
+                <li>Easy form for name, address, contact info, emergency contact, allergies, and special needs</li>
+                <li>Your submissions appear instantly so you can track every request</li>
+            </ul>
+        </section>
+
+        <section class="card" id="submissionsSection">
+            <h2>Recent Registrations</h2>
+            <p>Whenever someone registers, their details appear below for easy review.</p>
+            <div class="submission-list" id="submissionList">
+                <p style="margin:0; color:#7c5a3d;">No registrations yet. Use the Register button to add a new booking request.</p>
+            </div>
+        </section>
+    </main>
+
+    <div class="modal" id="calendarModal" aria-hidden="true">
+        <div class="modal-panel">
+            <button class="modal-close" id="closeCalendar">×</button>
+            <h2>Availability Calendar</h2>
+            <p>Green means available, yellow means booking is open, orange means already booked, and purple means closed.</p>
+            <table class="calendar-grid">
+                <thead>
+                    <tr>
+                        <th>Sun</th>
+                        <th>Mon</th>
+                        <th>Tue</th>
+                        <th>Wed</th>
+                        <th>Thu</th>
+                        <th>Fri</th>
+                        <th>Sat</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="status-closed">1<br>Closed</td>
+                        <td class="status-available">2<br>Available</td>
+                        <td class="status-available">3<br>Available</td>
+                        <td class="status-open">4<br>Open</td>
+                        <td class="status-open">5<br>Open</td>
+                        <td class="status-booked">6<br>Booked</td>
+                        <td class="status-booked">7<br>Booked</td>
+                    </tr>
+                    <tr>
+                        <td class="status-available">8<br>Available</td>
+                        <td class="status-open">9<br>Open</td>
+                        <td class="status-open">10<br>Open</td>
+                        <td class="status-booked">11<br>Booked</td>
+                        <td class="status-available">12<br>Available</td>
+                        <td class="status-open">13<br>Open</td>
+                        <td class="status-closed">14<br>Closed</td>
+                    </tr>
+                    <tr>
+                        <td class="status-open">15<br>Open</td>
+                        <td class="status-open">16<br>Open</td>
+                        <td class="status-booked">17<br>Booked</td>
+                        <td class="status-available">18<br>Available</td>
+                        <td class="status-available">19<br>Available</td>
+                        <td class="status-booked">20<br>Booked</td>
+                        <td class="status-open">21<br>Open</td>
+                    </tr>
+                    <tr>
+                        <td class="status-open">22<br>Open</td>
+                        <td class="status-open">23<br>Open</td>
+                        <td class="status-available">24<br>Available</td>
+                        <td class="status-booked">25<br>Booked</td>
+                        <td class="status-booked">26<br>Booked</td>
+                        <td class="status-available">27<br>Available</td>
+                        <td class="status-closed">28<br>Closed</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="registerModal" aria-hidden="true">
+        <div class="modal-panel">
+            <button class="modal-close" id="closeRegister">×</button>
+            <h2>Register for Babysitting</h2>
+            <p>Fill in the form below and submit your booking request. I will see your input right away on this page.</p>
+            <form id="registrationForm">
+                <div class="form-grid">
+                    <label>
+                        Parent/Guardian Name
+                        <input type="text" id="name" name="name" required placeholder="Full name">
+                    </label>
+                    <label>
+                        Email Address
+                        <input type="email" id="email" name="email" required placeholder="you@example.com">
+                    </label>
+                    <label>
+                        Phone Number
+                        <input type="tel" id="phone" name="phone" required placeholder="(123) 456-7890">
+                    </label>
+                    <label>
+                        Address
+                        <input type="text" id="address" name="address" required placeholder="Street, City, ZIP">
+                    </label>
+                </div>
+
+                <div class="form-grid">
+                    <label>
+                        Emergency Contact Name
+                        <input type="text" id="emergencyName" name="emergencyName" required placeholder="Emergency contact">
+                    </label>
+                    <label>
+                        Emergency Contact Phone
+                        <input type="tel" id="emergencyPhone" name="emergencyPhone" required placeholder="(123) 456-7890">
+                    </label>
+                </div>
+
+                <label>
+                    Allergy or Medical Notes
+                    <textarea id="allergies" name="allergies" placeholder="List allergies, medications, or medical notes"></textarea>
+                </label>
+                <label>
+                    Important Info
+                    <textarea id="importantInfo" name="importantInfo" placeholder="Any schedule details, special needs, bedtime, or other notes"></textarea>
+                </label>
+
+                <button type="submit" class="button-primary">Submit Registration</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>Buttermilk Babysitting — availability and registration in one friendly place.</p>
+    </footer>
+
+    <script>
+        const viewCalendarBtn = document.getElementById('viewCalendarBtn');
+        const registerBtn = document.getElementById('registerBtn');
+        const calendarModal = document.getElementById('calendarModal');
+        const registerModal = document.getElementById('registerModal');
+        const closeCalendar = document.getElementById('closeCalendar');
+        const closeRegister = document.getElementById('closeRegister');
+        const registrationForm = document.getElementById('registrationForm');
+        const submissionList = document.getElementById('submissionList');
+
+        function openModal(modal) {
+            modal.classList.add('show');
+            modal.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeModal(modal) {
+            modal.classList.remove('show');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        viewCalendarBtn.addEventListener('click', () => openModal(calendarModal));
+        registerBtn.addEventListener('click', () => openModal(registerModal));
+        closeCalendar.addEventListener('click', () => closeModal(calendarModal));
+        closeRegister.addEventListener('click', () => closeModal(registerModal));
+
+        calendarModal.addEventListener('click', event => {
+            if (event.target === calendarModal) closeModal(calendarModal);
+        });
+
+        registerModal.addEventListener('click', event => {
+            if (event.target === registerModal) closeModal(registerModal);
+        });
+
+        function formatSubmission(data) {
+            return `
+                <div class="submission-card">
+                    <p><strong>Name:</strong> ${data.name}</p>
+                    <p><strong>Email:</strong> ${data.email}</p>
+                    <p><strong>Phone:</strong> ${data.phone}</p>
+                    <p><strong>Address:</strong> ${data.address}</p>
+                    <p><strong>Emergency Contact:</strong> ${data.emergencyName} — ${data.emergencyPhone}</p>
+                    <p><strong>Allergies / Medical Notes:</strong> ${data.allergies || 'None listed'}</p>
+                    <p><strong>Important Info:</strong> ${data.importantInfo || 'None listed'}</p>
+                </div>
+            `;
+        }
+
+        function addSubmission(data) {
+            const cardHtml = formatSubmission(data);
+            if (submissionList.querySelector('p') && submissionList.children.length === 1) {
+                submissionList.innerHTML = cardHtml;
+            } else {
+                const newCard = document.createElement('div');
+                newCard.innerHTML = cardHtml;
+                submissionList.appendChild(newCard.firstElementChild);
+            }
+        }
+
+        registrationForm.addEventListener('submit', event => {
+            event.preventDefault();
+            const formData = new FormData(registrationForm);
+            const submission = {
+                name: formData.get('name').trim(),
+                email: formData.get('email').trim(),
+                phone: formData.get('phone').trim(),
+                address: formData.get('address').trim(),
+                emergencyName: formData.get('emergencyName').trim(),
+                emergencyPhone: formData.get('emergencyPhone').trim(),
+                allergies: formData.get('allergies').trim(),
+                importantInfo: formData.get('importantInfo').trim()
+            };
+
+            addSubmission(submission);
+            registrationForm.reset();
+            closeModal(registerModal);
+            alert('Registration submitted! Your booking request is now visible below.');
+        });
+    </script>
 </body>
 </html>
